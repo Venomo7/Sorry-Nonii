@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>For Anjanjot — Read Till The End</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;800&family=Great+Vibes&display=swap');
+
+    :root {
+      --pink: #ff3b7f;
+      --rose: #ff8fb1;
+      --gold: #ffd166;
+      --bg: #05030a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: #fff;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    canvas#fx {
+      position: fixed;
+      inset: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+    }
+
+    .hud {
+      position: fixed;
+      top: 14px; left: 14px; right: 14px;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.14);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 25%;
+      background: linear-gradient(90deg, var(--pink), var(--gold));
+      transition: width 0.55s cubic-bezier(.22,1,.36,1);
+    }
+
+    .sound-btn {
+      pointer-events: auto;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.22);
+      color: #fff;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+
+    .stage {
+      position: relative;
+      z-index: 2;
+      width: 100%; height: 100%;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .panel {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(15, 9, 28, 0.72);
+      border: 1px solid rgba(255, 143, 177, 0.28);
+      border-radius: 28px;
+      padding: 28px 22px;
+      backdrop-filter: blur(18px);
+      box-shadow: 0 24px 80px rgba(0,0,0,0.65), 0 0 40px rgba(255,59,127,0.16);
+      text-align: center;
+      animation: popIn 0.5s cubic-bezier(.22,1,.36,1);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(22px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .hidden { display: none !important; }
+
+    .script {
+      font-family: 'Great Vibes', cursive;
+      font-size: 46px;
+      line-height: 1.05;
+      background: linear-gradient(90deg, #fff, var(--rose), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    .lead {
+      font-size: 14px;
+      color: rgba(255,255,255,0.82);
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+
+    .meter-wrap {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+
+    .meter-bar {
+      height: 12px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.1);
+      overflow: hidden;
+      margin: 10px 0 8px;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 12%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #ff3b7f, #ff7aa2, #ffd166);
+      transition: width 0.25s ease;
+    }
+
+    .quote-box {
+      min-height: 112px;
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(0,0,0,0.35);
+      border: 1px solid rgba(255,255,255,0.09);
+      font-size: 14.5px;
+      line-height: 1.72;
+      color: #ffeef5;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+
+    .chip {
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.16);
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: rgba(255,59,127,0.28);
+      border-color: var(--rose);
+    }
+
+    .scratch-wrap {
+      position: relative;
+      width: 100%;
+      height: 155px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(255,209,102,0.45);
+      margin-bottom: 16px;
+    }
+
+    .scratch-under {
+      position: absolute;
+      inset: 0;
+      padding: 18px;
+      background: linear-gradient(135deg, #2a0c2e, #120924);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      font-size: 14px;
+    }
+
+    canvas#scratch {
+      position: absolute;
+      inset: 0;
+      width: 100%; height: 100%;
+      touch-action: none;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      position: relative;
+      min-height: 52px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 24px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-go {
+      background: linear-gradient(135deg, var(--pink), #ff0f5b);
+      color: #fff;
+      box-shadow: 0 10px 28px rgba(255,59,127,0.45);
+    }
+
+    .btn-ghost {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.22);
+    }
+
+    .tiny {
+      font-size: 12px;
+      color: rgba(255,255,255,0.58);
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fx"></canvas>
+
+  <div class="hud">
+    <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+    <button class="sound-btn" id="soundBtn" onclick="toggleAudio()">Audio: OFF</button>
+  </div>
+
+  <main class="stage">
+    <!-- Scene 1: Charge Apology -->
+    <section class="panel" id="s1">
+      <div class="script">Anjan...</div>
+      <p class="lead">
+        Ek normal sorry link nahi hai. Pehle <strong>Apology Meter</strong> 100% charge karo — tap ya hold karke dekho kitna bura lag raha hai.
+      </p>
+      <div class="meter-wrap">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--rose);">
+          <span>GUILT LEVEL</span>
+          <span id="pct">12%</span>
+        </div>
+        <div class="meter-bar"><div class="meter-fill" id="meterFill"></div></div>
+        <div id="meterLabel" style="font-size:12.5px;color:rgba(255,255,255,0.75);">Hold karo ya baar-baar tap karo...</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-go" id="chargeBtn">Hold / Tap To Charge</button>
+        <button class="btn btn-ghost" onclick="goScene(2)">Skip</button>
+      </div>
+      <div class="tiny">Audio on karke kholna, better feel aayega.</div>
+    </section>
+
+    <!-- Scene 2: Interactive Chapters -->
+    <section class="panel hidden" id="s2">
+      <div class="script">Sun Lo Ek Baar</div>
+      <div class="chips">
+        <button class="chip active" onclick="pickChapter(0, this)">1. Galti</button>
+        <button class="chip" onclick="pickChapter(1, this)">2. Sach</button>
+        <button class="chip" onclick="pickChapter(2, this)">3. Wada</button>
+      </div>
+      <div class="quote-box" id="chapterText"></div>
+      <div class="btn-row">
+        <button class="btn btn-go" onclick="goScene(3)">Next: Secret Card</button>
+      </div>
+    </section>
+
+    <!-- Scene 3: Scratch Card -->
+    <section class="panel hidden" id="s3">
+      <div class="script">Scratch Karo</div>
+      <p class="lead">Ungli se golden layer ghis ke dekho — tumhari treat aur promise andar chhupa hai.</p>
+      <div class="scratch-wrap">
+        <div class="scratch-under">
+          <div style="color:var(--gold);font-weight:800;font-size:16px;">VIP PASS: ZERO GUSSA</div>
+          <div>1. Favourite cafe / chocolate treat on me.</div>
+          <div>2. Argument se pehle ek tight hug.</div>
+          <div>3. Valid: Lifetime (by Rohit).</div>
+        </div>
+        <canvas id="scratch"></canvas>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-go" onclick="goScene(4)">Final Verdict</button>
+      </div>
+    </section>
+
+    <!-- Scene 4: Final Verdict -->
+    <section class="panel hidden" id="s4">
+      <div class="script">Ab Batao...</div>
+      <p class="lead">Sab dekh liya na? Ab dil se batao — smile wapas aayi ya thoda aur manana padega?</p>
+      <div class="btn-row" id="verdictArena">
+        <button class="btn btn-go" id="yesBtn" onclick="acceptSorry()">Maaf Kiya ❤️</button>
+        <button class="btn btn-ghost" id="noBtn" onpointerenter="dodgeNo()" onclick="dodgeNo()">Nahi abhi 😤</button>
+      </div>
+      <div id="finalMsg" class="hidden" style="margin-top:18px;">
+        <div class="script" style="font-size:38px;">Deal Locked!</div>
+        <p class="lead" style="margin-bottom:12px;">Ab screenshot bhej do taaki treat claim ho sake.</p>
+        <button class="btn btn-go" onclick="burstFireworks(6)">More Fireworks</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // --- Starfield + Fireworks Canvas ---
+    const fx = document.getElementById('fx');
+    const ctx = fx.getContext('2d');
+    let W, H, stars = [], sparks = [];
+
+    function resize() {
+      W = fx.width = window.innerWidth;
+      H = fx.height = window.innerHeight;
+      if (!stars.length) {
+        stars = Array.from({ length: 110 }, () => ({
+          x: Math.random() * W, y: Math.random() * H,
+          r: Math.random() * 1.8 + 0.4, v: Math.random() * 0.35 + 0.08
+        }));
+      }
+      initScratch();
+    }
+    window.addEventListener('resize', resize);
+
+    function burstFireworks(count = 3) {
+      const palette = ['#ff3b7f', '#ffd166', '#ff8fb1', '#72efdd', '#ffffff'];
+      for (let b = 0; b < count; b++) {
+        const cx = Math.random() * W * 0.8 + W * 0.1;
+        const cy = Math.random() * H * 0.45 + H * 0.12;
+        for (let i = 0; i < 42; i++) {
+          const a = (Math.PI * 2 * i) / 42 + Math.random() * 0.2;
+          const sp = Math.random() * 4.5 + 1.5;
+          sparks.push({
+            x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+            life: 1, decay: Math.random() * 0.018 + 0.012,
+            color: palette[Math.floor(Math.random() * palette.length)]
+          });
+        }
+      }
+    }
+
+    function loopFx() {
+      ctx.fillStyle = 'rgba(5, 3, 10, 0.24)';
+      ctx.fillRect(0, 0, W, H);
+      for (const s of stars) {
+        s.y += s.v;
+        if (s.y > H) { s.y = 0; s.x = Math.random() * W; }
+        ctx.fillStyle = 'rgba(255,255,255,0.75)';
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+      }
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const p = sparks[i];
+        p.x += p.vx; p.y += p.vy; p.vy += 0.06; p.life -= p.decay;
+        if (p.life <= 0) { sparks.splice(i, 1); continue; }
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(loopFx);
+    }
+
+    // --- Soft Web Audio Chime ---
+    let audioCtx, audioOn = false, timerId;
+    const notes = [261.63, 329.63, 392.0, 493.88, 523.25, 392.0];
+    let nIdx = 0;
+    function playNote() {
+      if (!audioOn || !audioCtx) return;
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'sine';
+      o.frequency.value = notes[nIdx++ % notes.length];
+      g.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.04, audioCtx.currentTime + 0.08);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.4);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + 1.45);
+    }
+    function toggleAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      audioOn = !audioOn;
+      document.getElementById('soundBtn').textContent = audioOn ? 'Audio: ON' : 'Audio: OFF';
+      clearInterval(timerId);
+      if (audioOn) { playNote(); timerId = setInterval(playNote, 900); }
+    }
+
+    // --- Scene Navigation ---
+    function goScene(n) {
+      [1,2,3,4].forEach(i => document.getElementById('s' + i).classList.toggle('hidden', i !== n));
+      document.getElementById('progress').style.width = (n * 25) + '%';
+      if (n === 2) pickChapter(0, document.querySelector('.chip'));
+      if (n === 3) initScratch();
+      if (n === 4) burstFireworks(2);
+    }
+
+    // --- Scene 1 Charge ---
+    let pct = 12, charging = false;
+    const chargeBtn = document.getElementById('chargeBtn');
+    function bumpCharge() {
+      pct = Math.min(100, pct + (charging ? 2.2 : 11));
+      document.getElementById('pct').textContent = Math.round(pct) + '%';
+      document.getElementById('meterFill').style.width = pct + '%';
+      const lbl = document.getElementById('meterLabel');
+      if (pct < 50) lbl.textContent = 'Thoda aur... dil se sorry.';
+      else if (pct < 100) lbl.textContent = 'Almost there, bas ek second!';
+      else {
+        lbl.textContent = '100% charged! Ab aage chalo.';
+        setTimeout(() => goScene(2), 450);
+      }
+    }
+    chargeBtn.addEventListener('pointerdown', () => { charging = true; bumpCharge(); });
+    window.addEventListener('pointerup', () => charging = false);
+    setInterval(() => { if (charging) bumpCharge(); }, 70);
+
+    // --- Scene 2 Chapters ---
+    const chapters = [
+      'Sach bolun toh mera ego ya jaldbaazi beech mein aa gayi. Tumhara mood kharab karke mujhe bilkul acha nahi laga.',
+      'Tumhari narazgi bhi mujhe yaad dilati hai ki tum meri life mein kitni important ho. Bina baat kiye din bhari lagta hai.',
+      'Aage se pehle sununga, phir bolunga. Aur haan, gussa kitna bhi ho, tumhe akela nahi chhodunga.'
+    ];
+    let typingTimer;
+    function pickChapter(i, el) {
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      if (el) el.classList.add('active');
+      clearInterval(typingTimer);
+      const box = document.getElementById('chapterText');
+      box.textContent = '';
+      let k = 0;
+      const txt = chapters[i];
+      typingTimer = setInterval(() => {
+        box.textContent += txt[k++];
+        if (k >= txt.length) clearInterval(typingTimer);
+      }, 24);
+    }
+
+    // --- Scene 3 Scratch Card ---
+    const sc = document.getElementById('scratch');
+    const sctx = sc.getContext('2d');
+    let scratching = false;
+    function initScratch() {
+      const r = sc.parentElement.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      sc.width = r.width; sc.height = r.height;
+      const grad = sctx.createLinearGradient(0, 0, sc.width, sc.height);
+      grad.addColorStop(0, '#ffd166');
+      grad.addColorStop(0.5, '#ff8fb1');
+      grad.addColorStop(1, '#ff3b7f');
+      sctx.globalCompositeOperation = 'source-over';
+      sctx.fillStyle = grad;
+      sctx.fillRect(0, 0, sc.width, sc.height);
+      sctx.fillStyle = '#1b0924';
+      sctx.font = '700 16px Outfit, sans-serif';
+      sctx.textAlign = 'center';
+      sctx.fillText('SCRATCH HERE TO UNLOCK', sc.width / 2, sc.height / 2 + 5);
+    }
+    function scratchAt(e) {
+      if (!scratching) return;
+      const r = sc.getBoundingClientRect();
+      const x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+      const y = (e.touches ? e.touches[0].clientY : e.clientY) - r.top;
+      sctx.globalCompositeOperation = 'destination-out';
+      sctx.beginPath(); sctx.arc(x, y, 22, 0, Math.PI * 2); sctx.fill();
+    }
+    sc.addEventListener('pointerdown', e => { scratching = true; scratchAt(e); });
+    window.addEventListener('pointerup', () => scratching = false);
+    sc.addEventListener('pointermove', scratchAt);
+    sc.addEventListener('touchmove', e => { e.preventDefault(); scratchAt(e); }, { passive: false });
+
+    // --- Scene 4 Verdict ---
+    let dodges = 0;
+    const noLabels = ['Pakka?', 'Bhaag gaya!', 'Maaf kar do na', 'Chocolate pakki!', 'Ab maan bhi jao'];
+    function dodgeNo() {
+      const btn = document.getElementById('noBtn');
+      const yes = document.getElementById('yesBtn');
+      const dx = (Math.random() - 0.5) * 190;
+      const dy = (Math.random() - 0.5) * 90;
+      btn.style.transform = `translate(${dx}px, ${dy}px)`;
+      btn.textContent = noLabels[dodges % noLabels.length];
+      dodges++;
+      yes.style.transform = `scale(${Math.min(1 + dodges * 0.08, 1.38)})`;
+    }
+    function acceptSorry() {
+      document.getElementById('verdictArena').classList.add('hidden');
+      document.getElementById('finalMsg').classList.remove('hidden');
+      burstFireworks(7);
+      if (audioOn) playNote();
+    }
+
+    resize();
+    loopFx();
+  </script>
+</body>
+</html>
